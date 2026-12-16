@@ -4,10 +4,17 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+<<<<<<< HEAD
     "dev": "vite",
     "build": "npx vite build",
     "preview": "vite preview"
   },
+=======
+  "dev": "vite",
+  "build": "node ./node_modules/vite/bin/vite.js build"
+  "preview": "vite preview"
+},
+>>>>>>> 7f34880d90be53c6f1f08aba94b10cbdacd27ba7
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",
     "react": "^18.2.0",

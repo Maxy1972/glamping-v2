@@ -1,97 +1,101 @@
-:root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  color-scheme: light;
-  background-color: #f8fafc;
-  color: #1e293b;
-}
+import React, { useState, useEffect } from 'react'
+import './App.css'
+import { supabase } from './supabase'
+import CalendarMonth from './CalendarMonth'
+import InteractiveMap from './InteractiveMap'
+import ManageUnits from './ManageUnits'
+import NewReservation from './NewReservation'
 
-body {
-  margin: 0;
-  padding: 0;
-  background-color: #f8fafc;
-  color: #1e293b;
-  -webkit-font-smoothing: antialiased;
-}
+export default function App() {
+  const [status, setStatus] = useState('Real-time service scheduling and unit status manager')
+  const [activeTab, setActiveTab] = useState('calendar')
+  const [showNewReservation, setShowNewReservation] = useState(false)
 
-#root {
-  max-width: 100%;
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
+  useEffect(() => {
+    async function testConnection() {
+      try {
+        const { data, error } = await supabase.from('reservation').select('*').limit(1)
+        if (error) throw error
+        setStatus('Real-time service scheduling and unit status manager')
+      } catch (err) {
+        setStatus('Connection error: ' + err.message)
+      }
+    }
+    testConnection()
+  }, [])
 
-.app-container {
-  display: flex;
-  height: 100vh;
-  width: 100%;
-  overflow: hidden;
-}
+  return (
+    <div className="flex h-screen w-full bg-gray-50 overflow-hidden font-sans">
+      {/* SIDEBAR LATERALE VERDE */}
+      <aside className="w-64 bg-[#064e3b] text-white flex flex-col justify-between shadow-xl flex-shrink-0 z-10">
+        <div>
+          <div className="p-6 pb-4">
+            <h2 className="text-xl font-bold text-[#4ade80] mb-1 flex items-center gap-2">✨ Sky Stars Eco Glamping</h2>
+            <span className="text-xs text-[#a7f3d0] uppercase tracking-wider font-semibold">Vista Manager</span>
+          </div>
+          <nav className="flex flex-col gap-2 px-4 mt-2">
+            <button 
+              onClick={() => setActiveTab('calendar')}
+              className={`w-full flex items-center gap-2 px-4 py-3 text-left rounded-lg cursor-pointer text-sm transition-colors ${activeTab === 'calendar' ? 'bg-[#134e38] text-white font-semibold shadow-inner' : 'text-emerald-100 hover:bg-[#134e38]/50'}`}
+            >
+              📅 Calendar (Month)
+            </button>
+            <button 
+              onClick={() => setActiveTab('map')}
+              className={`w-full flex items-center gap-2 px-4 py-3 text-left rounded-lg cursor-pointer text-sm transition-colors ${activeTab === 'map' ? 'bg-[#134e38] text-white font-semibold shadow-inner' : 'text-emerald-100 hover:bg-[#134e38]/50'}`}
+            >
+              🗺️ Interactive Map
+            </button>
+          </nav>
+        </div>
+        <div className="p-4">
+          <button 
+            className="w-full bg-[#b91c1c] hover:bg-red-800 text-white border-none py-3 rounded-lg font-semibold cursor-pointer text-sm shadow-md transition-colors"
+          >
+            ← Esci (Torna Lobby)
+          </button>
+        </div>
+      </aside>
 
-/* Sidebar verde eco-resort naturale e rilassante */
-.sidebar {
-  width: 260px;
-  background-color: #0d3b2e;
-  color: #ffffff;
-  padding: 1.5rem 1rem;
-  flex-shrink: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-sizing: border-box;
-}
+      {/* CONTENUTO PRINCIPALE */}
+      <main className="flex-1 flex flex-col overflow-y-auto bg-gray-50">
+        {/* TOP HEADER CON BOTTONI A DESTRA */}
+        <div className="bg-white border-b border-gray-200 px-8 py-5 flex justify-between items-center shadow-sm sticky top-0 z-10">
+          <div>
+            <h1 className="text-2xl font-bold text-slate-900 mb-1">Glamping Management Dashboard</h1>
+            <p className="text-sm text-emerald-700 font-medium m-0">{status}</p>
+          </div>
+          <div className="flex gap-3 items-center">
+            <button 
+              onClick={() => setActiveTab('units')}
+              className={`flex items-center gap-2 border border-slate-300 px-4 py-2 rounded-lg font-semibold cursor-pointer text-sm transition-colors shadow-sm ${activeTab === 'units' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 hover:bg-slate-50'}`}
+            >
+              ⚙️ Manage Units
+            </button>
+            <button 
+              onClick={() => setShowNewReservation(true)}
+              className="bg-[#059669] hover:bg-emerald-700 text-white border-none px-4 py-2 rounded-lg font-semibold cursor-pointer text-sm flex items-center gap-2 shadow-sm transition-colors"
+            >
+              + New Reservation
+            </button>
+          </div>
+        </div>
 
-.main-content {
-  flex: 1;
-  padding: 1.5rem 2rem;
-  background-color: #f8fafc;
-  overflow-y: auto;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-}
+        {/* VISTA ATTIVA (Calendario, Mappa o Gestione) */}
+        <div className="p-8">
+          {activeTab === 'calendar' && <CalendarMonth />}
+          {activeTab === 'map' && <InteractiveMap />}
+          {activeTab === 'units' && <ManageUnits />}
+        </div>
 
-/* Card container */
-.card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 1.5rem;
-  margin-bottom: 1.5rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-h1, h2, h3, h4 {
-  color: #0f172a;
-  margin-top: 0;
-}
-
-.success {
-  color: #059669;
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
-button {
-  cursor: pointer;
-  font-family: inherit;
-}
-
-@media (max-width: 768px) {
-  .app-container {
-    flex-direction: column;
-    height: auto;
-    overflow: auto;
-  }
-  .sidebar {
-    width: 100%;
-  }
-  .main-content {
-    padding: 1rem;
-    height: auto;
-  }
+        {/* MODALE NUOVA PRENOTAZIONE */}
+        {showNewReservation && (
+          <NewReservation 
+            onClose={() => setShowNewReservation(false)} 
+            onSave={() => setShowNewReservation(false)} 
+          />
+        )}
+      </main>
+    </div>
+  )
 }
